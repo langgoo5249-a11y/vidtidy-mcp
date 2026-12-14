@@ -1,0 +1,22 @@
+[Unit]
+Description=VidTidy MCP Server
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/vidtidy-mcp
+Environment=PORT=8787
+Environment=VIDTIDY_API_BASE=https://api.vidtidy.cn
+ExecStart=/usr/bin/node src/index.js
+Restart=always
+RestartSec=3
+# 安全收紧：专用低权限用户运行（install.sh 会创建）
+User=vidtidymcp
+Group=vidtidymcp
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
