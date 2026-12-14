@@ -1,1 +1,26 @@
-{"$schema":"https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json","description":"AI video tools: link parsing, transcripts, subtitle-area erase, HD enhancement.","name":"cn.vidtidy/vidtidy-mcp","remotes":[{"headers":[{"description":"VidTidy API key from the VidTidy API platform","isRequired":true,"isSecret":true,"name":"X-API-KEY"}],"type":"streamable-http","url":"https://mcp.vidtidy.cn/mcp"}],"title":"VidTidy Video Tools","version":"0.1.0","websiteUrl":"https://vidtidy.cn"}
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "description": "AI video tools: link parsing, transcripts, subtitle-area erase, HD enhancement.",
+  "name": "cn.vidtidy/vidtidy-mcp",
+  "remotes": [
+    {
+      "headers": [
+        {
+          "description": "VidTidy API key from the VidTidy API platform",
+          "isRequired": true,
+          "isSecret": true,
+          "name": "X-API-KEY"
+        }
+      ],
+      "type": "streamable-http",
+      "url": "https://mcp.vidtidy.cn/mcp"
+    }
+  ],
+  "title": "VidTidy Video Tools",
+  "version": "0.1.0",
+  "websiteUrl": "https://vidtidy.cn",
+  "repository": {
+    "url": "https://github.com/langgoo5249-a11y/vidtidy-mcp",
+    "source": "github"
+  }
+}
