@@ -1,0 +1,1 @@
+{"mcpServers":{"vidtidy":{"headers":{"X-API-KEY":"${VIDTIDY_API_KEY}"},"timeout":30000,"type":"streamableHttp","url":"https://mcp.vidtidy.cn/mcp"}}}
