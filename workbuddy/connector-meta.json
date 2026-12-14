@@ -1,0 +1,25 @@
+{
+  "auth_mode": "token",
+  "description": "AI 视频处理：链接解析、文案提取、字幕区域擦除、高清修复，处理自有或已获授权的视频。",
+  "description_en": "AI video processing: link parsing, transcript extraction, subtitle-area erase and HD enhancement for videos you own or are authorized to use.",
+  "description_zh": "AI 视频处理：链接解析、文案提取、字幕区域擦除、高清修复，处理自有或已获授权的视频。",
+  "examples_en": [
+    "Extract the transcript from this video link and summarize it",
+    "Erase the burned-in subtitles from my own course video",
+    "Parse this share link and give me the direct video URL",
+    "Upload my local course video and erase its burned-in subtitles"
+  ],
+  "examples_zh": [
+    "把这个视频链接的文案提取出来整理成要点",
+    "帮我把自己录的课程视频底部字幕擦掉",
+    "解析这个分享链接，给我可下载的视频直链",
+    "把我本地这个课程视频上传后擦掉底部字幕"
+  ],
+  "minWorkbuddyVersion": "4.23.0",
+  "name": "净影 VidTidy",
+  "name_en": "VidTidy",
+  "name_zh": "净影 VidTidy",
+  "source": "vidtidy",
+  "type": "mcp",
+  "version": "0.1.0"
+}
