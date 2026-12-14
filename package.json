@@ -1,0 +1,42 @@
+{
+  "name": "vidtidy-mcp",
+  "version": "0.1.0",
+  "description": "VidTidy 净影 MCP Server：视频链接解析、文案提取、区域擦除、高清修复",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node test/smoke.mjs && node test/upstream.mjs",
+    "start": "node src/index.js"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "dsh-plugin",
+    "vidtidy",
+    "video"
+  ],
+  "author": "VidTidy",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "vidtidy-mcp": "src/index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "server.json"
+  ],
+  "mcpName": "cn.vidtidy/vidtidy-mcp",
+  "homepage": "https://vidtidy.cn",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/langgoo5249-a11y/vidtidy-mcp.git"
+  }
+}
