@@ -61,3 +61,11 @@ npm test   # mock 上游冒烟测试
 - `workbuddy/`：WorkBuddy 连接器包（connector-meta.json + mcp.json + token-schema.json + icon + Skill）
 - `server.json`：官方 MCP Registry 提交文件（命名空间 cn.vidtidy，DNS 验证）
 - `docs/listing-plan.md`：各平台上架顺序与审核要点
+
+## 教程与文档
+
+- [MCP 接入页（复制指令给 AI 自动配置）](https://api.vidtidy.cn/mcp)
+- [MCP 视频处理服务器接入指南](https://api.vidtidy.cn/guide/mcp-video-tools)
+- [视频去水印 API 怎么选](https://api.vidtidy.cn/guide/video-watermark-api)
+- [抖音去字幕接口教程](https://api.vidtidy.cn/guide/douyin-subtitle-api)
+- [API 文档中心](https://api.vidtidy.cn/doc) · [定价](https://api.vidtidy.cn/pricing)
