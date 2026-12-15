@@ -7,13 +7,13 @@ export const ENDPOINTS = {
   // GET 同步，0.015 元/次；视频号链接走 wechat 接口
   parse_video_link: {
     method: "GET",
-    path: (a) => (a.source === "wechat" ? "/api/v1/wechat" : "/api/v1/parse"),
+    path: (a) => (a.source === "wechat" ? "/api/v1/wechat-parse" : "/api/v1/parse"),
     build: (a) => ({ url: a.url }),
   },
   // POST 异步，0.15 元/次，最长 20 分钟；结果用 get_task(kind=transcript) 查
   extract_transcript: {
     method: "POST",
-    path: "/api/v1/asr",
+    path: "/api/v1/transcribe",
     build: (a) => ({ videoUrl: a.url, needSrt: a.need_srt }),
   },
   // POST 异步，按分钟计时；结果用 get_task(kind=infer) 查
@@ -31,7 +31,7 @@ export const ENDPOINTS = {
   // POST 异步，0.36 元/分钟（整分钟取整，最长 10 分钟）
   create_enhance_task: {
     method: "POST",
-    path: "/api/v1/hd",
+    path: "/api/v1/enhance",
     build: (a) => ({ fileUrl: a.url, duration: a.duration_seconds }),
   },
   // GET 免费，按 kind 路由到各状态接口
@@ -39,11 +39,11 @@ export const ENDPOINTS = {
     method: "GET",
     path: (a) =>
       ({
-        erase: "/api/v1/task-status",
-        enhance: "/api/v1/task-status",
-        transcript: "/api/v1/asr-status",
-        infer: "/api/v1/infer-status",
-      })[a.kind] || "/api/v1/task-status",
+        erase: "/api/v1/task/status",
+        enhance: "/api/v1/task/status",
+        transcript: "/api/v1/transcribe/status",
+        infer: "/api/v1/infer/status",
+      })[a.kind] || "/api/v1/task/status",
     build: (a) => ({ taskId: a.task_id }),
   },
   // GET 免费，本地文件直传对象存储的预签名地址
