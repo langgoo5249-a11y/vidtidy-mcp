@@ -47,6 +47,16 @@ export const ENDPOINTS = {
     build: (a) => ({ taskId: a.task_id }),
   },
   // GET 免费，本地文件直传对象存储的预签名地址
+  get_credits: {
+    method: "GET",
+    path: "/api/v1/balance",
+    build: () => ({}),
+  },
+  get_balance: {
+    method: "GET",
+    path: "/api/v1/balance",
+    build: () => ({}),
+  },
   get_upload_url: {
     method: "GET",
     path: "/api/v1/upload-sign",
