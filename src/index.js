@@ -41,7 +41,7 @@ async function main() {
   app.disable("x-powered-by");
   app.use(express.json({ limit: "1mb" }));
 
-  app.get("/health", (_req, res) => res.json({ ok: true, service: "vidtidy-mcp", version: "0.1.0" }));
+  app.get("/health", (_req, res) => res.json({ ok: true, service: "vidtidy-mcp", version: "0.2.0" }));
   app.get("/", (_req, res) =>
     res.json({
       name: "VidTidy 净影 MCP Server",
