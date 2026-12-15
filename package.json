@@ -1,6 +1,6 @@
 {
   "name": "vidtidy-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "VidTidy 净影 MCP Server：视频链接解析、文案提取、区域擦除、高清修复",
   "main": "src/index.js",
   "scripts": {
