@@ -1,7 +1,7 @@
 ---
 name: vidtidy-video
 description: 净影 VidTidy 视频处理 - 链接解析、文案提取、反推提示词、字幕区域擦除、高清修复、任务查询与文件上传
-version: 0.1.0
+version: 0.2.0
 author: VidTidy
 ---
 
@@ -28,5 +28,6 @@ author: VidTidy
 - 擦除由服务端自动识别字幕/水印区域，无需也不支持传框选坐标；输入须为视频直链，分享链接先 parse_video_link，本地文件先 get_upload_url 上传。
 - get_task 的 kind 须与创建工具对应（erase/enhance/transcript/infer）。
 - 无独立余额查询：余额看付费工具响应里的 balance 字段。
+- parse_video_link 可直接传整段分享文案，服务端自动提取链接、展开短链重试；失败返回结构化错误（error_type + suggestion），按 suggestion 引导用户，不要原样重试同一链接超过一次。
 - 报错为余额不足时，引导用户到 https://vidtidy.cn 充值；报错为密钥无效时，引导用户检查连接器里填写的 API Key。
 - 结果链接可能有时效，提醒用户及时下载保存。
