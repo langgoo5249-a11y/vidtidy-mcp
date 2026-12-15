@@ -3,6 +3,7 @@ import { z } from "zod";
 import { callUpstream, UpstreamError } from "./upstream.js";
 import { ENDPOINTS } from "./endpoints.js";
 import { priceNote } from "./prices.js";
+import { extractUrl, linkVariants } from "./link.js";
 
 const RIGHTS_NOTE =
   "仅处理用户自有或已获授权的视频内容，不得用于去除他人水印搬运等侵权用途。";
@@ -12,9 +13,35 @@ const BILLING_NOTE =
 function ok(data) {
   return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
 }
-function fail(err) {
+
+// 结构化错误：区分类型 + 给出可执行的恢复建议，避免只回一句「解析失败」
+// 让 agent 无从判断下一步（2026-12-14 WorkBuddy 质量检测主要扣分项）。
+function classifyError(err) {
+  const msg = String(err?.message || err || "");
+  const status = err instanceof UpstreamError ? err.status : undefined;
+  if (status === 401 || /密钥|api.?key|unauthorized|invalid.*key/i.test(msg))
+    return { error_type: "invalid_api_key", suggestion: "API Key 无效或未填写：请用户到 https://vidtidy.cn API 开放平台确认密钥，并在连接器配置中重新填入。" };
+  if (status === 402 || /余额|insufficient/i.test(msg))
+    return { error_type: "insufficient_balance", suggestion: "VidTidy 钱包余额不足：请用户到 https://vidtidy.cn 充值后再试，本次未扣费。" };
+  if (status === 429 || /限流|rate/i.test(msg))
+    return { error_type: "rate_limited", suggestion: "请求过于频繁：等待 30~60 秒后重试，不要连续重复调用。" };
+  if (status === 504 || /超时|timeout/i.test(msg))
+    return { error_type: "upstream_timeout", suggestion: "上游响应超时：稍后重试一次；若是异步任务，用已返回的 task_id 查询，不要重复创建。" };
+  if (/解析失败|parse/i.test(msg))
+    return {
+      error_type: "parse_failed",
+      suggestion:
+        "链接解析失败。可能原因：作品已删除/设为私密、链接类型不支持（如主页/搜索页/直播间）、平台临时风控。" +
+        "恢复建议：1) 让用户在原 App 里点「分享 → 复制链接」，把完整分享文案原样传入重试；" +
+        "2) 确认链接指向单个公开视频作品，而非主页或合集；3) 若仍失败，等待几分钟再试，或换一条链接验证。",
+    };
+  return { error_type: "upstream_error", suggestion: "上游服务返回错误：可稍后重试；若持续失败，请用户检查链接有效性与 API Key 状态。" };
+}
+
+function fail(err, extra = {}) {
   const msg = err instanceof UpstreamError ? err.message : `调用失败：${err.message}`;
-  return { content: [{ type: "text", text: msg }], isError: true };
+  const body = { success: false, error: msg, ...classifyError(err), ...extra };
+  return { content: [{ type: "text", text: JSON.stringify(body, null, 2) }], isError: true };
 }
 
 async function invoke(toolName, args, apiKey) {
@@ -56,16 +83,64 @@ function paidGuard(args) {
   return null;
 }
 
-function paidTool(server, name, config, apiKey) {
+function paidTool(server, name, config, apiKey, handler) {
   server.registerTool(name, config, async (args) => {
     const guard = paidGuard(args);
     if (guard) return guard;
     try {
-      return ok(await invoke(name, args, apiKey));
+      // 分享文案整段传入时先抠出链接，避免上游直接解析失败
+      const cleaned = args.url ? { ...args, url: extractUrl(args.url) } : args;
+      return ok(handler ? await handler(cleaned, apiKey) : await invoke(name, cleaned, apiKey));
     } catch (e) {
-      return fail(e);
+      return fail(e, e.triedUrls ? { tried_urls: e.triedUrls } : {});
     }
   });
+}
+
+// 解析成功结果归一化：把直链/标题/作者等关键字段提到顶层，方便模型直接交付
+function normalizeParse(data, inputUrl) {
+  if (!data || typeof data !== "object") return { success: true, input_url: inputUrl, result: data };
+  const pick = (...keys) => keys.map((k) => data[k]).find((v) => v !== undefined && v !== null && v !== "");
+  const videoUrl = pick("video_url", "videoUrl", "url", "play_url", "playUrl", "download_url", "downloadUrl", "direct_url");
+  return {
+    success: true,
+    input_url: inputUrl,
+    title: pick("title", "desc", "description"),
+    author: pick("author", "author_name", "authorName", "nickname", "user_name", "author_name_cn"),
+    video_url: videoUrl,
+    cover_url: pick("cover", "cover_url", "coverUrl", "thumbnail", "pic", "photo"),
+    duration_seconds: pick("duration", "duration_seconds"),
+    platform: pick("platform", "source"),
+    cost: data.cost,
+    balance: data.balance,
+    note: videoUrl
+      ? "video_url 为可下载的视频直链（可能有时效，请及时下载保存）；仅限用户自有或已获授权内容使用。"
+      : "上游已返回结果但未识别到直链字段，完整数据见 raw。",
+    raw: data,
+  };
+}
+
+// parse_video_link 专用：提取链接 → 短链展开 → 多形态依次重试。
+// 失败自动退回（上游规则），重试不会重复扣费；全部失败才返回结构化错误。
+async function parseWithRetry(args, apiKey) {
+  const variants = await linkVariants(args.url);
+  const tried = [];
+  let lastErr;
+  for (const url of variants) {
+    tried.push(url);
+    try {
+      const data = await invoke("parse_video_link", { ...args, url }, apiKey);
+      return normalizeParse(data, url);
+    } catch (e) {
+      lastErr = e;
+      // 密钥/余额类错误重试无意义，立即返回
+      const t = classifyError(e).error_type;
+      if (t === "invalid_api_key" || t === "insufficient_balance") break;
+    }
+  }
+  const err = lastErr || new UpstreamError("解析失败", 500);
+  err.triedUrls = tried;
+  throw err;
 }
 
 function freeTool(server, name, config, apiKey) {
@@ -79,16 +154,16 @@ function freeTool(server, name, config, apiKey) {
 }
 
 export function buildServer(apiKey) {
-  const server = new McpServer({ name: "vidtidy", version: "0.1.0" });
+  const server = new McpServer({ name: "vidtidy", version: "0.2.0" });
 
   paidTool(
     server,
     "parse_video_link",
     {
       title: "解析视频链接",
-      description: `解析抖音/快手/小红书/B站等 30+ 平台的视频分享链接，同步返回可下载的视频直链。${priceNote("parse_video_link")}${RIGHTS_NOTE}${BILLING_NOTE}`,
+      description: `解析抖音/快手/小红书/B站等 30+ 平台的视频分享链接，同步返回视频直链、标题与作者。url 可直接传整段分享文案（含口令），服务端会自动提取链接、展开短链并多形态重试；失败时返回结构化错误与恢复建议。${priceNote("parse_video_link")}${RIGHTS_NOTE}${BILLING_NOTE}`,
       inputSchema: {
-        url: z.string().describe("视频分享链接"),
+        url: z.string().describe("视频分享链接，或整段分享文案（自动提取其中链接）"),
         source: z
           .enum(["auto", "wechat"])
           .default("auto")
@@ -97,7 +172,8 @@ export function buildServer(apiKey) {
       },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     },
-    apiKey
+    apiKey,
+    parseWithRetry
   );
 
   paidTool(
