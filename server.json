@@ -22,5 +22,21 @@
   "repository": {
     "url": "https://github.com/langgoo5249-a11y/vidtidy-mcp",
     "source": "github"
-  }
+  },
+  "icons": [
+    {
+      "src": "https://vidtidy.cn/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    },
+    {
+      "src": "https://vidtidy.cn/icon-256.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "256x256"
+      ]
+    }
+  ]
 }
