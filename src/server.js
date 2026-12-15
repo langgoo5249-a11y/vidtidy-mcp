@@ -143,10 +143,10 @@ async function parseWithRetry(args, apiKey) {
   throw err;
 }
 
-function freeTool(server, name, config, apiKey) {
+function freeTool(server, name, config, apiKey, handler) {
   server.registerTool(name, config, async (args) => {
     try {
-      return ok(await invoke(name, args, apiKey));
+      return ok(handler ? await handler(args, apiKey) : await invoke(name, args, apiKey));
     } catch (e) {
       return fail(e);
     }
@@ -154,7 +154,7 @@ function freeTool(server, name, config, apiKey) {
 }
 
 export function buildServer(apiKey) {
-  const server = new McpServer({ name: "vidtidy", version: "0.2.0" });
+  const server = new McpServer({ name: "vidtidy", version: "0.3.0" });
 
   paidTool(
     server,
@@ -278,11 +278,37 @@ export function buildServer(apiKey) {
 
   freeTool(
     server,
+    "get_credits",
+    {
+      title: "查询积分/余额",
+      description:
+        "免费。查询当前 API Key 所属账户的可用余额与积分（元）。返回 success 与 balance 字段；付费工具调用前先查，余额不足时提示用户充值。",
+      inputSchema: {},
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
+    },
+    apiKey
+  );
+
+  freeTool(
+    server,
+    "get_balance",
+    {
+      title: "查询账户余额",
+      description:
+        "免费。查询当前 API Key 所属账户的可用余额（元）。付费工具调用前先查余额：余额不足时不要反复重试付费调用，应提示用户到 https://api.vidtidy.cn 充值后再继续。",
+      inputSchema: {},
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
+    },
+    apiKey
+  );
+
+  freeTool(
+    server,
     "get_upload_url",
     {
       title: "获取本地文件上传地址",
       description:
-        "免费。本地视频文件先调本工具拿到 uploadUrl 与 formFields，按返回的 method（POST multipart，formFields 逐项填入、文件字段名为 file）直传文件，再把返回的 fileUrl 传给 create_erase_task / create_enhance_task。",
+        "免费。本地视频文件先调本工具拿到 uploadUrl 与 formFields，按 POST multipart 直传文件（formFields 逐项填入、文件字段名为 file），再把返回的 fileUrl 传给 create_erase_task / create_enhance_task。文件直传存储，不经服务器，几百 MB 也可以。",
       inputSchema: {
         file_name: z.string().describe("文件名，如 video.mp4"),
       },
