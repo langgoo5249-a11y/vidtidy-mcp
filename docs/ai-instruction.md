@@ -21,7 +21,7 @@
 4. extract_transcript：提取视频语音文案/字幕文本，可传分享链接或直链。
 5. reverse_prompt：反推 AI 视频生成提示词。
 6. get_task：查询异步任务结果（kind 与创建工具对应：erase/enhance/transcript/infer），间隔 5~10 秒轮询，完成后把结果链接/文案发给用户，并提醒及时下载保存（链接可能有时效）。
-7. get_upload_url：本地文件上传，先拿 uploadUrl 与 formFields 按 POST multipart 直传，再用返回的 fileUrl 建任务。
+7. get_upload_url：本地文件上传，用 PUT 原始字节传到中继地址（上限 1GB），再用返回的 fileUrl 建任务。
 
 ## 自动处理流程示例
 - 用户发抖音链接说「去掉字幕」：parse_video_link 拿直链 → 说明费用并等用户确认 → create_erase_task(region_hint=bottom_subtitles, confirm=true) → get_task 轮询 → 发结果链接。
