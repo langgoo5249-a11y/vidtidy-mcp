@@ -1,14 +1,24 @@
 # Coze 与 DeepSeek Harness 上架材料
 
-## 扣子 Coze（插件商店）
+## 扣子 Coze（2026-12-14 实测修正：暂不上架商店）
 
-- 创建方式：扣子编程 → 资源库 → +资源 → 插件 → 类型选 MCP
-- 插件 URL：`https://mcp.vidtidy.cn/mcp`（Streamable HTTP，域名格式）
-- 鉴权：请求头 `X-API-KEY`，用户填自己的 VidTidy API Key
+- **关键发现（2026-12-14 在老大账号实测）**：扣子 MCP 插件是整个插件共用一把固定 Key，没有「每个用户填自己的 Key」模式。上架商店后所有调用都扣插件主的 Key，与 VidTidy 用户自带 Key 计费模式冲突，有被刷爆风险。**未创建、未提交，等老大定方向。**
+- 两条路（已报老大，待选）：
+  1. 跳过商店，发「自建接入教程」：扣子用户自己建 MCP 插件填自己的 Key，引流到 vidtidy.cn 注册充值（教程草稿见下）。
+  2. 二期 OAuth：VidTidy 加 OAuth 授权后扣子用户扣自己账户，才能正经上架；WorkBuddy/Claude/ChatGPT 目录同样受益。
 - 名称：净影 VidTidy 视频处理
 - 简介：解析 30+ 平台视频链接、提取文案、反推提示词、AI 擦除硬字幕/水印、高清修复。处理自有或已获授权的视频，付费调用前确认计费，失败自动退回。
-- 试运行用例：get_upload_url（免费）→ parse_video_link（演示链接）→ extract_transcript → get_task
-- 发布后上架扣子插件商店（与企业商店二选一）；需老大扣子账号登录配合。
+
+### 自建接入教程草稿（老大选路线 1 时直接发布）
+
+标题：在扣子里接入净影 VidTidy：视频文案提取 / 反推提示词 / 高清修复
+
+1. 到 vidtidy.cn 注册，在 API 开放平台创建 API Key 并充值（新用户有试用额度，实际以平台为准）。
+2. 扣子编程 → 资源库 → +资源 → 插件 → 类型选 MCP。
+3. 插件 URL 填 `https://mcp.vidtidy.cn/mcp`（Streamable HTTP）。
+4. 鉴权请求头加 `X-API-KEY`，值填你自己的 VidTidy API Key。注意：这把 Key 只填在你自己创建的插件里，不要把带 Key 的插件发布到商店给别人用，否则别人调用扣的是你的钱。
+5. 保存后试运行：先调免费的 `get_upload_url` 验证连通，再用自己的视频链接调 `parse_video_link` / `extract_transcript`，异步任务用 `get_task` 查结果。
+6. 付费工具会先说明费用、需确认后才扣费；任务失败自动退回。仅处理自有或已获授权的视频。
 
 ## DeepSeek Harness（DSH 插件生态）
 
