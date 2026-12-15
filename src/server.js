@@ -215,10 +215,24 @@ export function buildServer(apiKey) {
       title: "创建字幕/区域擦除任务",
       description:
         `对自有或已获授权视频做 AI 消除：自动识别并擦除硬字幕、水印、贴纸等，像素级补绘不模糊。` +
+        `用户指定位置时传 region_hint（如底部字幕 bottom_subtitles、右上角水印 top_right_watermark），或用 region 传归一化坐标框 {x,y,w,h}（0~1）；服务端全屏自动检测擦除，区域参数用于标注目标位置。` +
         `${priceNote("create_erase_task")}异步任务：立即返回 task_id，处理需数分钟，之后用 get_task(kind=erase) 查询，不要重复创建。输入须为视频直链，分享链接请先用 parse_video_link 解析，本地文件先用 get_upload_url 上传。${BILLING_NOTE}`,
       inputSchema: {
         url: z.string().describe("视频直链（fileUrl）"),
         duration_seconds: z.number().optional().describe("视频时长（秒），建议传以便准确计费"),
+        region_hint: z
+          .enum(["auto", "bottom_subtitles", "top_right_watermark", "top_left_logo", "bottom_right_watermark", "center_text"])
+          .optional()
+          .describe("擦除目标位置：底部字幕/右上角水印/左上角台标/右下角水印/画面中部文字；不传为 auto 全屏自动检测"),
+        region: z
+          .object({
+            x: z.number().min(0).max(1),
+            y: z.number().min(0).max(1),
+            w: z.number().min(0).max(1),
+            h: z.number().min(0).max(1),
+          })
+          .optional()
+          .describe("自定义擦除区域归一化坐标（左上角 x,y 与宽高 w,h，均 0~1）"),
         confirm: confirmField,
       },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
