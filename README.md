@@ -1,5 +1,7 @@
 # 净影 VidTidy MCP Server
 
+[![mcptry status & score](https://mcptry.com/badge/cn.vidtidy/vidtidy-mcp.svg)](https://mcptry.com/servers/cn.vidtidy/vidtidy-mcp)
+
 把 [vidtidy.cn](https://vidtidy.cn) 的 AI 视频处理能力以 MCP（Model Context Protocol）形式提供给 WorkBuddy、DeepSeek Harness、扣子 Coze、Cursor、Claude Code 等 AI 工具调用。
 
 仅处理用户自有或已获授权的视频内容，不得用于去除他人水印搬运等侵权用途。
