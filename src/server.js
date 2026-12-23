@@ -170,7 +170,7 @@ export function buildServer(apiKey) {
           .describe("链接来源：微信视频号链接选 wechat，其余 auto"),
         confirm: confirmField,
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     apiKey,
     parseWithRetry
@@ -187,7 +187,7 @@ export function buildServer(apiKey) {
         need_srt: z.boolean().optional().describe("是否同时返回 SRT 字幕"),
         confirm: confirmField,
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     apiKey
   );
@@ -203,7 +203,7 @@ export function buildServer(apiKey) {
         duration_seconds: z.number().optional().describe("视频时长（秒），建议传以便准确计费"),
         confirm: confirmField,
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     apiKey
   );
@@ -235,7 +235,7 @@ export function buildServer(apiKey) {
           .describe("自定义擦除区域归一化坐标（左上角 x,y 与宽高 w,h，均 0~1）"),
         confirm: confirmField,
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     apiKey
   );
@@ -253,7 +253,7 @@ export function buildServer(apiKey) {
         duration_seconds: z.number().optional().describe("视频时长（秒），建议传以便准确计费"),
         confirm: confirmField,
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     apiKey
   );
@@ -271,7 +271,7 @@ export function buildServer(apiKey) {
           .enum(["erase", "enhance", "transcript", "infer"])
           .describe("任务类型，与创建工具对应"),
       },
-      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     apiKey
   );
@@ -284,7 +284,7 @@ export function buildServer(apiKey) {
       description:
         "免费。查询当前 API Key 所属账户的可用余额与积分（元）。返回 success 与 balance 字段；付费工具调用前先查，余额不足时提示用户充值。",
       inputSchema: {},
-      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     apiKey
   );
@@ -297,7 +297,7 @@ export function buildServer(apiKey) {
       description:
         "免费。查询当前 API Key 所属账户的可用余额（元）。付费工具调用前先查余额：余额不足时不要反复重试付费调用，应提示用户到 https://api.vidtidy.cn 充值后再继续。",
       inputSchema: {},
-      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     apiKey
   );
@@ -312,7 +312,7 @@ export function buildServer(apiKey) {
       inputSchema: {
         file_name: z.string().describe("文件名，如 video.mp4"),
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     apiKey
   );
