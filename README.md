@@ -2,6 +2,7 @@
 
 [![mcptry status & score](https://mcptry.com/badge/cn.vidtidy/vidtidy-mcp.svg)](https://mcptry.com/servers/cn.vidtidy/vidtidy-mcp)
 [![M8ven Score](https://m8ven.ai/badge/mcp/langgoo5249-a11y-vidtidy-mcp-3vedjv?v=80bbfbc0f66c2727c7af99cd2b0ffaf9)](https://m8ven.ai/mcp/langgoo5249-a11y-vidtidy-mcp-3vedjv?s=readme)
+[![Listed in Awesome MCP Servers](https://sagargupta.online/awesome-mcp-servers/badge.svg)](https://github.com/Sagargupta16/awesome-mcp-servers)
 
 把 [vidtidy.cn](https://vidtidy.cn) 的 AI 视频处理能力以 MCP（Model Context Protocol）形式提供给 WorkBuddy、DeepSeek Harness、扣子 Coze、Cursor、Claude Code 等 AI 工具调用。
 
