@@ -312,7 +312,7 @@ export function buildServer(apiKey) {
       inputSchema: {
         file_name: z.string().describe("文件名，如 video.mp4"),
       },
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     apiKey
   );
